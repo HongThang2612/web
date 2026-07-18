@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio</title>
+    <title>Hệ thống Học tập & Dự án Hài hòa</title>
     <style>
         :root {
             /* Light Mode Variables */
@@ -48,6 +48,11 @@
             transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
         }
 
+        /* Thêm cuộn mượt cho toàn bộ trang web */
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
             background-color: var(--bg-color);
             color: var(--text-main);
@@ -58,7 +63,7 @@
 
         /* 1. THANH BÊN (SIDEBAR) */
         .sidebar {
-            width: 280px; /* Tăng nhẹ kích thước để vừa chữ thương hiệu */
+            width: 280px;
             border-right: 1px solid var(--border-color);
             padding: 32px 20px;
             display: flex;
@@ -76,11 +81,10 @@
             display: flex;
             align-items: center;
             justify-content: flex-start;
-            gap: 12px; /* Khoảng cách giữa logo và chữ */
+            gap: 12px;
             margin-bottom: 40px;
         }
 
-        /* Khung chứa Logo Đại học ULIS */
         .logo-ulis-container {
             width: 54px;
             height: 54px;
@@ -101,7 +105,6 @@
             object-fit: contain;
         }
 
-        /* Khối text tên trường */
         .logo-text-container {
             display: flex;
             flex-direction: column;
@@ -112,7 +115,7 @@
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            color: var(--blue-brand); /* Dòng trên màu xanh thương hiệu */
+            color: var(--blue-brand);
             line-height: 1.3;
         }
 
@@ -120,7 +123,7 @@
             font-size: 10px;
             font-weight: 700;
             text-transform: uppercase;
-            color: var(--text-muted); /* Dòng dưới màu trầm nhẹ */
+            color: var(--text-muted);
             line-height: 1.3;
         }
 
@@ -163,7 +166,6 @@
             gap: 16px;
         }
 
-        /* Nút chỉnh Light/Dark */
         .theme-toggle-btn {
             background: var(--bg-color);
             border: 1px solid var(--border-color);
@@ -185,7 +187,7 @@
 
         /* 2. VÙNG NỘI DUNG CHÍNH */
         .main-content {
-            margin-left: 280px; /* Tăng lề trái đồng bộ với sidebar mới */
+            margin-left: 280px;
             flex: 1;
             padding: 40px 48px;
             position: relative;
@@ -450,12 +452,13 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        .help-btn {
+        /* NÚT BACK TO TOP (ĐÃ THAY THẾ DẤU CHẤM HỎI) */
+        .back-to-top-btn {
             position: fixed;
             bottom: 32px;
             right: 32px;
-            width: 44px;
-            height: 44px;
+            width: 46px;
+            height: 46px;
             border-radius: 50%;
             border: 1px solid var(--border-color);
             background: var(--sidebar-bg);
@@ -463,11 +466,26 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 18px;
-            font-weight: 600;
+            font-size: 20px;
+            font-weight: bold;
             cursor: pointer;
             box-shadow: var(--shadow-md);
             z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.2s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Hiện nút khi có class active */
+        .back-to-top-btn.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .back-to-top-btn:hover {
+            transform: translateY(-4px);
+            border-color: var(--blue-brand);
+            color: var(--blue-brand);
         }
     </style>
 </head>
@@ -480,7 +498,6 @@
                 <div class="logo-ulis-container">
                     <img src="ảnh 4.png" alt="ULIS Logo" class="logo-ulis-img">
                 </div>
-                <!-- Khối chữ thương hiệu mới thêm vào bên cạnh Logo -->
                 <div class="logo-text-container">
                     <span class="logo-text-title">Trường Đại học Ngoại ngữ</span>
                     <span class="logo-text-subtitle">Đại học Quốc gia Hà Nội</span>
@@ -552,9 +569,7 @@
         <div id="projects-section" style="display: flex; flex-direction: column;">
             <div class="section-title">Projects</div>
             
-            <!-- Grid chứa danh sách Folder -->
             <div class="projects-grid" id="folders-grid">
-                
                 <!-- Week 1 -->
                 <div data-url="https://drive.google.com/file/d/1QDobt2nhEV9-yLZXo2kVgzRVaOiGwyOC/preview" class="project-link">
                     <div class="project-card">
@@ -632,7 +647,6 @@
                         </div>
                     </div>
                 </div>
-
             </div>
 
             <!-- Khung Viewer Iframe -->
@@ -647,7 +661,8 @@
 
     </div>
 
-    <div class="help-btn">?</div>
+    <!-- NÚT BACK TO TOP (ĐÃ THAY THẾ DẤU CHẤM HỎI) -->
+    <button class="back-to-top-btn" id="backToTopBtn" title="Lên đầu trang">↑</button>
 
     <script>
         // --- LOGIC CHUYỂN ĐỔI TAB THANH BÊN ---
@@ -721,6 +736,25 @@
                 themeIcon.innerText = '🌙';
                 themeText.innerText = 'Dark';
             }
+        });
+
+        // --- LOGIC TỰ ĐỘNG ẨN/HIỆN VÀ CUỘN CỦA NÚT BACK TO TOP ---
+        const backToTopBtn = document.getElementById('backToTopBtn');
+
+        window.addEventListener('scroll', () => {
+            // Khi cuộn xuống quá 300px thì hiện nút, ngược lại thì ẩn
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('active');
+            } else {
+                backToTopBtn.classList.remove('active');
+            }
+        });
+
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth' // Cuộn mượt mà lên đầu
+            });
         });
     </script>
 </body>
